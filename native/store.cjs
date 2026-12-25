@@ -38,7 +38,7 @@ function openStore(dir){
  const setMeta=(k,v)=>{sql('INSERT INTO meta VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value').run(k,JSON.stringify(v));return true};
  const like=s=>'%'+String(s).replace(/[\\%_]/g,c=>'\\'+c)+'%';
  function where(f={}){const c=[`id NOT IN(${HIDDEN})`],a=[];
-  if(f.text){c.push("(white LIKE ? ESCAPE '\\' OR black LIKE ? ESCAPE '\\' OR opening LIKE ? ESCAPE '\\')");a.push(like(f.text),like(f.text),like(f.text))}
+  if(f.text){const o=(f.openings??[]).slice(0,60);c.push("(white LIKE ? ESCAPE '\\' OR black LIKE ? ESCAPE '\\' OR opening LIKE ? ESCAPE '\\'"+" OR opening LIKE ? ESCAPE '\\'".repeat(o.length)+')');a.push(like(f.text),like(f.text),like(f.text),...o.map(like))}
   if(f.player){c.push('(white=? COLLATE NOCASE OR black=? COLLATE NOCASE)');a.push(f.player,f.player)}
   if(f.status){c.push('status=?');a.push(f.status)}if(f.favorite)c.push('favorite=1');
   if(f.from){c.push('date>=?');a.push(f.from)}if(f.to){c.push("date<>'' AND date<=?");a.push(f.to)}

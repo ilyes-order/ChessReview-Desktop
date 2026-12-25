@@ -8,11 +8,13 @@ Menu.setApplicationMenu(null);
 const {createLibrary}=require('./library.cjs');
 const {describe}=require('./messages.cjs');
 let win;const engines=new Map();let library;
+// Langue des boîtes de dialogue, indiquée par l'interface.
+let english=false;const t=(fr,en)=>english?en:fr;ipcMain.on('lang',(_,l)=>{english=l==='en'});
 const resource=(...p)=>path.join(app.isPackaged?process.resourcesPath:path.join(__dirname,'..'),...p);
-const FILTER=[{name:'Sauvegarde ChessReview',extensions:['chessreview']}];
+const filter=()=>[{name:t('Sauvegarde ChessReview','ChessReview backup'),extensions:['chessreview']}];
 const lib=()=>library??=createLibrary({dir:app.getPath('userData'),version:app.getVersion(),reveal:d=>void shell.openPath(d),dialog:{
- save:async name=>{const r=await dialog.showSaveDialog(win,{title:'Sauvegarder la bibliothèque',defaultPath:path.join(app.getPath('documents'),name),filters:FILTER});return r.canceled?null:r.filePath},
- open:async()=>{const r=await dialog.showOpenDialog(win,{title:'Choisir une sauvegarde',properties:['openFile'],filters:FILTER});return r.canceled?null:r.filePaths[0]}}});
+ save:async name=>{const r=await dialog.showSaveDialog(win,{title:t('Sauvegarder la bibliothèque','Back up the library'),defaultPath:path.join(app.getPath('documents'),name),filters:filter()});return r.canceled?null:r.filePath},
+ open:async()=>{const r=await dialog.showOpenDialog(win,{title:t('Choisir une sauvegarde','Choose a backup'),properties:['openFile'],filters:filter()});return r.canceled?null:r.filePaths[0]}}});
 // Toute erreur traverse sous forme de message français ; jamais de texte technique brut.
 const reply=f=>async(_,...a)=>{try{return {value:await f(...a)}}catch(e){console.error(e);return {error:describe(e)}}};
 ipcMain.handle('db',reply((action,payload)=>lib().call(action,payload)));
@@ -30,7 +32,7 @@ ipcMain.handle('engine-start',(_,id)=>{
 ipcMain.on('engine-command',(_,id,cmd)=>{const p=engines.get(id);if(p&&typeof cmd==='string'&&!/[\r\n]/.test(cmd))p.stdin.write(cmd+'\n')});
 ipcMain.on('engine-stop',(_,id)=>{engines.get(id)?.kill();engines.delete(id)});
 ipcMain.handle('copy-text',(_,text)=>{clipboard.writeText(String(text));return true});
-ipcMain.handle('open-pgn',reply(async()=>{const r=await dialog.showOpenDialog(win,{properties:['openFile','multiSelections'],filters:[{name:'Parties PGN',extensions:['pgn','txt']}]});if(r.canceled)return [];return Promise.all(r.filePaths.map(async f=>({name:path.basename(f),bytes:new Uint8Array(await fs.readFile(f))})))}));
+ipcMain.handle('open-pgn',reply(async()=>{const r=await dialog.showOpenDialog(win,{properties:['openFile','multiSelections'],filters:[{name:t('Parties PGN','PGN games'),extensions:['pgn','txt']}]});if(r.canceled)return [];return Promise.all(r.filePaths.map(async f=>({name:path.basename(f),bytes:new Uint8Array(await fs.readFile(f))})))}));
 ipcMain.handle('save-text',reply(async(name,text)=>{const r=await dialog.showSaveDialog(win,{defaultPath:String(name)});if(r.canceled||!r.filePath)return false;await fs.writeFile(r.filePath,String(text),'utf8');return true}));
 function createWindow(){
  win=new BrowserWindow({width:1320,height:940,minWidth:850,minHeight:620,backgroundColor:"#15181d",title:'ChessReview',icon:resource('app-icon.png'),webPreferences:{preload:path.join(__dirname,'preload.cjs')}});

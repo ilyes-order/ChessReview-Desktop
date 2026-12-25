@@ -1,8 +1,15 @@
 # Changelog
 
+## 3.2.0
+
+- English interface. ChessReview follows the Windows language, and it can be changed in Settings.
+- Openings can be searched by their English names.
+- Unreadable games with a missing player name are listed correctly.
+- Your library is unchanged and works with both languages.
+
 ## 3.1.0
 
-First public version.
+First public source code.
 
 - Forced moves have their own label and no longer count towards accuracy.
 - The engine's first choice and checkmates are never penalised.

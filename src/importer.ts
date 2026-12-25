@@ -57,7 +57,7 @@ export function parseGame(chunk:string,side:'w'|'b'='w'):Game{
 export function parseMany(text:string,side:'w'|'b'='w'):{games:Game[];issues:ImportIssue[]}{
  const games:Game[]=[],issues:ImportIssue[]=[];
  splitGames(text).forEach((chunk,i)=>{try{games.push(parseGame(chunk,side))}catch(e){const n=(t:string)=>chunk.match(new RegExp('\\['+t+'\\s+"([^"]*)"'))?.[1];
-  issues.push({index:i+1,label:n('White')?n('White')+' — '+n('Black'):'Partie '+(i+1),message:e instanceof Error?e.message:'PGN illisible.'})}});
+  issues.push({index:i+1,label:n('White')||n('Black')?(n('White')||'?')+' — '+(n('Black')||'?'):'Partie '+(i+1),message:e instanceof Error?e.message:'PGN illisible.'})}});
  return {games,issues};
 }
 /** Décode un fichier PGN : UTF-8 si valide, sinon Windows-1252, fréquent dans les anciens fichiers. */

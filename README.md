@@ -20,7 +20,7 @@ No account, no subscription, no limit on reviews. Your games stay on your comput
 
 ![Move-by-move review of Morphy's Opera Game](docs/images/review.png)
 
-> The interface is currently in French. Translations are welcome, see [Contributing](CONTRIBUTING.md).
+> Available in English and French. ChessReview follows your Windows language, and you can change it in Settings.
 
 ## What it does
 
@@ -53,7 +53,9 @@ The method, results and limits are in [docs/validation.md](docs/validation.md). 
 
 ## Install
 
-Ready-made installers will appear on the [Releases](../../releases) page. The program is not code-signed, so Windows may show a warning.
+Download `ChessReview-Setup-x.y.z.exe` from the [Releases](../../releases) page and run it. Installers are built from this source code by [GitHub Actions](../../actions/workflows/release.yml), and each release lists the SHA-256 of its file.
+
+The program is not code-signed, so Windows may show a warning. If you prefer, you can build it yourself.
 
 ## Build from source
 

@@ -8,5 +8,6 @@ contextBridge.exposeInMainWorld('chessDesktop',{
  engineStop:id=>ipcRenderer.send('engine-stop',id),
  onEngine:fn=>{const handler=(_,id,line)=>fn(id,line);ipcRenderer.on('engine-line',handler);return ()=>ipcRenderer.removeListener('engine-line',handler)},
  copy:text=>ipcRenderer.invoke('copy-text',text),
+ setLang:lang=>ipcRenderer.send('lang',lang),
  openPgn:()=>ipcRenderer.invoke('open-pgn')
 });

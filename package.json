@@ -1,7 +1,7 @@
 {
   "name": "chessreview",
-  "version": "3.1.0",
-  "description": "Logiciel Windows d’analyse de parties d’échecs",
+  "version": "3.2.0",
+  "description": "Free, private chess game review for Windows, powered by Stockfish",
   "author": "ChessReview",
   "main": "native/main.cjs",
   "private": true,

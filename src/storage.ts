@@ -1,3 +1,4 @@
+import {openingsMatching} from './i18n';
 import {ANALYSIS_VERSION,type Game} from './model';
 import type {Settings} from './engine';
 import {Chess} from 'chess.js';
@@ -8,7 +9,7 @@ import {applyAnalysis,packAnalysis,pliesFromUci,type PackedAnalysis} from './pac
 import {SUMMARY_VERSION,summarize} from './summary';
 import type {Row} from './insights';
 export type Call=(action:string,payload?:unknown)=>Promise<any>;
-export type Filter={text?:string;player?:string;status?:string;favorite?:boolean;from?:string;to?:string;color?:'w'|'b';outcome?:'gagnée'|'nulle'|'perdue'};
+export type Filter={text?:string;/** Noms français d'ouvertures correspondant à une recherche en anglais. */openings?:string[];player?:string;status?:string;favorite?:boolean;from?:string;to?:string;color?:'w'|'b';outcome?:'gagnée'|'nulle'|'perdue'};
 export type GameRow={id:string;white:string;black:string;white_elo:number|null;black_elo:number|null;date:string;time:string|null;result:string;clock:string|null;eco:string|null;opening:string|null;plies:number;side:'w'|'b';favorite:number;added:number;status:'attente'|'analysée'|'erreur';error:string|null;depth:number|null};
 export type Counts={total:number;'attente':number;'analysée':number;'erreur':number;isolated:number};
 export type Migration={migrated:number;merged:number;isolated:number;blocked?:boolean};
@@ -89,7 +90,7 @@ export function createStorage(call:Call){
   add:(games:Game[])=>call('add',games.map(toRecord)) as Promise<{added:number;duplicates:{id:string;existing:string}[]}>,
   addRecords:(records:ReturnType<typeof toRecord>[])=>call('add',records) as Promise<{added:number;duplicates:{id:string;existing:string}[]}>,
   saveAnalyzed,
-  list:(q:{filter?:Filter;sort?:string;offset?:number;limit?:number})=>call('list',q) as Promise<{total:number;rows:GameRow[]}>,
+  list:(q:{filter?:Filter;sort?:string;offset?:number;limit?:number})=>call('list',q.filter?.text?{...q,filter:{...q.filter,openings:openingsMatching(q.filter.text)}}:q) as Promise<{total:number;rows:GameRow[]}>,
   counts:()=>call('counts') as Promise<Counts>,players:()=>call('players') as Promise<{name:string;n:number}[]>,
   remove:(id:string)=>call('remove',id),update:(u:{id:string;favorite?:boolean;side?:'w'|'b'})=>call('update',u),
   fail:(id:string,message:string)=>call('fail',{id,message}),retry:()=>call('retry') as Promise<number>,

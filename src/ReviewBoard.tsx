@@ -1,3 +1,4 @@
+import {t,trName} from './i18n';
 import {useRef,useState} from 'react';
 import {Chess,type Square,type PieceSymbol} from 'chess.js';
 import {ArrowRight,BookOpen,Check,ChevronsUp,CircleSlash,Gem,ThumbsUp} from 'lucide-react';
@@ -6,7 +7,7 @@ const pieces=import.meta.glob('/assets/pieces/*.svg',{eager:true,query:'?url',im
 const labels:Partial<Record<Category,string>>={'Brillant':'!!','Superbe':'!','Délicat':'!?','Imprécision':'?!','Erreur':'?','Gaffe':'??'};
 export function Mark({category,size=23}:{category:Category;size?:number}){
  const Icon=category==='Théorique'?BookOpen:category==='Meilleur'?Gem:category==='Excellent'?ChevronsUp:category==='Très bien'?ThumbsUp:category==='Bon'?Check:category==='Forcé'?ArrowRight:category==='Manqué'?CircleSlash:null;
- return <span className="mark" style={{background:colors[category],width:size,height:size,fontSize:size*.55}} role="img" aria-label={category}>{Icon?<Icon size={size*.64} strokeWidth={2.6}/>:labels[category]}</span>
+ return <span className="mark" style={{background:colors[category],width:size,height:size,fontSize:size*.55}} role="img" aria-label={trName(category)}>{Icon?<Icon size={size*.64} strokeWidth={2.6}/>:labels[category]}</span>
 }
 export function ReviewBoard({fen,flipped,onMove,highlight,arrow,category,theme,light,dark}:{fen:string;flipped:boolean;onMove:(a:Square,b:Square)=>void;highlight?:[Square,Square];arrow?:string;category?:Category;theme:string;light:string;dark:string}){
  const [selected,select]=useState<Square>();const drag=useRef<{from:Square;id:number}|null>(null);
@@ -22,7 +23,7 @@ export function ReviewBoard({fen,flipped,onMove,highlight,arrow,category,theme,l
   return c>=0&&c<8&&row>=0&&row<8?square(row,c):undefined;
  };
  const palette=theme==='Personnalisé'?[light,dark]:theme==='Sable'?['#eadbc2','#a47a54']:theme==='Sauge'?['#e6e8d0','#789259']:['#dfe5ec','#6f87a3'];
- return <div className="review-board" role="group" aria-label="Échiquier"
+ return <div className="review-board" role="group" aria-label={t('Échiquier','Chessboard')}
  onPointerDown={e=>{if(e.button!==0)return;const s=at(e.currentTarget,e.clientX,e.clientY);if(!s)return;
   if(selected&&legal.includes(s)){onMove(selected,s);select(undefined);return}
   if(board.get(s)?.color===board.turn()){e.preventDefault();drag.current={from:s,id:e.pointerId};select(s);e.currentTarget.setPointerCapture(e.pointerId)}else select(undefined);

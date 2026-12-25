@@ -4,7 +4,7 @@
 
 Importe tes parties, repère les coups qui les ont décidées et entraîne-toi sur tes propres erreurs. Sans compte, sans abonnement, sans limite. Tes parties restent sur ton ordinateur.
 
-![Relecture de la partie de l'Opéra, Morphy, 1858](docs/images/review.png)
+![Relecture de la partie de l'Opéra, Morphy, 1858](docs/images/review.fr.png)
 
 ## Utiliser
 
@@ -22,7 +22,9 @@ Sur 553 parties publiques, la précision s'écarte de celle de Chess.com de 3,8 
 
 ## Installer ou compiler
 
-Les installateurs seront sur la page [Releases](../../releases). Le programme n'est pas signé : Windows peut afficher un avertissement.
+Télécharge `ChessReview-Setup-x.y.z.exe` sur la page [Releases](../../releases), puis lance-le. Les installateurs sont construits à partir de ce code par GitHub, et chaque version indique l'empreinte SHA-256 du fichier. Le programme n'est pas signé : Windows peut afficher un avertissement.
+
+L'interface existe en français et en anglais. Elle suit la langue de Windows et se change dans les Paramètres.
 
 Pour compiler, il faut Windows 10 ou 11 (64 bits), Node.js 24 et pnpm 10 :
 
