@@ -5,10 +5,13 @@ let url;for(let i=0;i<120&&!url;i++){await wait(500);try{url=(await(await fetch(
 if(!url)throw Error('The application does not answer.');
 const ws=new WebSocket(url),pending=new Map();let id=0;await new Promise((ok,ko)=>{ws.onopen=ok;ws.onerror=ko});
 ws.onmessage=e=>{const m=JSON.parse(e.data),f=pending.get(m.id);if(f){pending.delete(m.id);f(m)}};
-const js=code=>new Promise((ok,ko)=>{const n=++id;pending.set(n,m=>m.error||m.result.exceptionDetails?ko(Error(m.result?.exceptionDetails?.exception?.description??JSON.stringify(m.error))):ok(m.result.result.value));ws.send(JSON.stringify({id:n,method:'Runtime.evaluate',params:{expression:code,awaitPromise:true,returnByValue:true,userGesture:true}}))});
-const until=async(code,ms,what)=>{const t=Date.now();for(;;){if(await js(code).catch(()=>false))return;if(Date.now()-t>ms)throw Error('Timed out: '+what);await wait(300)}};
+const send=(method,params)=>new Promise((ok,ko)=>{const n=++id;pending.set(n,m=>m.error?ko(Error(JSON.stringify(m.error))):ok(m.result));ws.send(JSON.stringify({id:n,method,params}))});
+const js=async code=>{const r=await send('Runtime.evaluate',{expression:code,awaitPromise:true,returnByValue:true,userGesture:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description??'error');return r.result.value};
+const until=async(code,ms,what)=>{const t=Date.now();for(;;){if(await js(code).catch(()=>false))return;if(Date.now()-t>ms)throw Error('Timed out: '+what+'\nPage: '+await js('document.body.innerText').catch(e=>e.message));await wait(300)}};
 const text=s=>`document.body.innerText.includes(${JSON.stringify(s)})`,click=s=>until(`(()=>{const b=[...document.querySelectorAll('button')].filter(b=>b.textContent.trim().startsWith(${JSON.stringify(s)})&&!b.disabled).at(-1);b?.click();return !!b})()`,10000,s);
 const language=async l=>{await js(`localStorage.setItem('chessreview-lang','${l}');location.reload()`).catch(()=>{});await wait(2500);await until(text(l==='en'?'Settings':'Paramètres'),20000,'language '+l)};
+// The CI screen is small, and the menu shows icons only below a certain width.
+await send('Emulation.setDeviceMetricsOverride',{width:1280,height:800,deviceScaleFactor:1,mobile:false});
 await until(`!!document.querySelector('nav.rail')`,60000,'home page');
 const st=(await js(`window.chessDesktop.library('status')`)).value;if(!st.ok||st.version!==version)throw Error('Unexpected state '+JSON.stringify(st));
 await language('en');await click('Games');await click('Import');await until(`!!document.querySelector('textarea')`,8000,'import window');
