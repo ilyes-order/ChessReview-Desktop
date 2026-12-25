@@ -1,0 +1,40 @@
+appId: fr.chessreview.desktop
+productName: ChessReview
+# Aucune mise à jour automatique : ne pas produire de fichier de canal.
+publish: null
+directories:
+  output: release
+files:
+  - dist/**
+  # Moteur WebAssembly de l'ancienne version web (97 Mo) : l'application utilise native-engine/stockfish.exe.
+  - '!dist/engine/**'
+  - native/**
+  - package.json
+extraResources:
+  - from: native-engine
+    to: native-engine
+  - from: app-icon.png
+    to: app-icon.png
+  - from: vendor
+    to: licenses
+    filter:
+      - Copying.txt
+      - AUTHORS
+      - stockfish-sf_19-source.zip
+      - '*.nnue'
+      - ATTRIBUTION.md
+      - CC-BY-SA-3.0.txt
+      - '*-LICENSE.txt'
+win:
+  target:
+    - nsis
+    - dir
+  icon: app-icon.ico
+  artifactName: ChessReview-Setup-${version}.${ext}
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: ChessReview

@@ -1,0 +1,39 @@
+import React,{useEffect,useRef,useState} from 'react';
+import {ChevronLeft,ChevronRight,FileUp,Heart,Pause,Play,RotateCcw,Search,Trash2} from 'lucide-react';
+import {storage,type Filter,type GameRow} from './storage';
+import {useApp} from './app-state';
+import {frenchError} from './errors';
+import {IsolatedNotice} from './library-panel';
+import {cadenceOf} from './insights';
+import {Card,Empty,Modal,Progress,dateText,int,plural} from './ui';
+export function resultFor(r:{white:string;black:string;result:string},player:string):{text:string;tone:'win'|'loss'|'draw'|'none'}{
+ if(r.result==='*')return {text:'Inconnu',tone:'none'};if(r.result==='1/2-1/2')return {text:'Nulle',tone:'draw'};const n=player.toLowerCase(),me=n&&r.white.toLowerCase()===n?'1-0':n&&r.black.toLowerCase()===n?'0-1':'';
+ return me?r.result===me?{text:'Gagnée',tone:'win'}:{text:'Perdue',tone:'loss'}:{text:r.result,tone:'none'};
+}
+const duration=(ms:number)=>{const m=Math.round(ms/60000);return m<1?'moins d’une minute':m<60?m+' min':Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')};
+export function BatchPanel(){
+ const {batchState:b,batch,startBatch,counts,settings,refresh}=useApp(),finished=b.done+b.failed,rate=finished>=3?(Date.now()-b.startedAt)/finished:0,left=b.total-finished;
+ if(b.running)return <Card className="batch"><div className="batch-line"><div><h2>Analyse en cours</h2><p>{int(finished)} sur {plural(b.total,'partie')}{rate>0?` · encore ${duration(rate*left)} environ`:''}{b.failed?` · ${plural(b.failed,'échec')}`:''}</p></div><button className="btn" onClick={()=>batch.stop()}><Pause size={17}/> Mettre en pause</button></div>
+  <Progress value={(finished+b.current.reduce((s,c)=>s+c.progress,0))/Math.max(1,b.total)} label="Avancement de l’analyse"/><ul className="lanes">{b.current.map(c=><li key={c.id}><span>{c.label}</span><Progress value={c.progress}/></li>)}</ul></Card>;
+ if(!counts.attente&&!counts.erreur)return null;
+ return <Card className="batch"><div className="batch-line"><div><h2>{counts.attente?plural(counts.attente,'partie')+' à analyser':'Analyses échouées'}</h2><p>{counts.attente?`Profondeur ${settings.batchDepth??settings.depth}. Tu peux fermer l’application : les parties terminées sont gardées et l’analyse reprendra où elle s’est arrêtée.`:`${plural(counts.erreur,'partie')} en erreur.`}</p></div>
+  <div className="row">{counts.erreur>0&&<button className="btn" onClick={()=>void storage.retry().then(refresh)}><RotateCcw size={16}/> Réessayer les {int(counts.erreur)} échecs</button>}{counts.attente>0&&<button className="btn primary" onClick={startBatch}><Play size={17}/> Lancer l’analyse</button>}</div></div></Card>;
+}
+export function GamesPage(){
+ const {player,openGame,openImport,refresh,revision,counts,say}=useApp();const [filter,setFilter]=useState<Filter>({}),[sort,setSort]=useState('recent'),[page,setPage]=useState(0),[data,setData]=useState<{total:number;rows:GameRow[]}|null>(null),[drop,setDrop]=useState<GameRow|null>(null);const size=25,ticket=useRef(0);
+ useEffect(()=>{const t=++ticket.current;const id=setTimeout(()=>void storage.list({filter:{...filter,player:filter.color||filter.outcome?player:undefined},sort,offset:page*size,limit:size}).then(d=>{if(t===ticket.current)setData(d)}).catch(e=>say(frenchError(e))),filter.text?180:0);return()=>clearTimeout(id)},[filter,sort,page,revision,player]);
+ const set=(p:Partial<Filter>)=>{setPage(0);setFilter(f=>({...f,...p}))},pages=Math.max(1,Math.ceil((data?.total??0)/size));
+ if(!counts.total)return <Empty title="Aucune partie pour l’instant" action={<button className="btn primary" onClick={openImport}><FileUp size={18}/> Importer des parties</button>}>Importe un fichier PGN de Chess.com, de Lichess ou d’un autre logiciel. Un fichier peut contenir des milliers de parties.</Empty>;
+ return <><div className="page-head"><h1>Parties</h1><button className="btn primary" onClick={openImport}><FileUp size={18}/> Importer</button></div><IsolatedNotice/><BatchPanel/>
+  <Card><div className="filters"><label className="search"><Search size={17}/><input placeholder="Joueur ou ouverture" aria-label="Rechercher" value={filter.text??''} onChange={e=>set({text:e.target.value||undefined})}/></label>
+   <select aria-label="État" value={filter.status??''} onChange={e=>set({status:e.target.value||undefined})}><option value="">Tous les états</option><option value="analysée">Analysées</option><option value="attente">À analyser</option><option value="erreur">En erreur</option></select>
+   <select aria-label="Couleur" disabled={!player} value={filter.color??''} onChange={e=>set({color:(e.target.value||undefined) as Filter['color']})}><option value="">Blancs et Noirs</option><option value="w">Avec les Blancs</option><option value="b">Avec les Noirs</option></select>
+   <select aria-label="Issue" disabled={!player} value={filter.outcome??''} onChange={e=>set({outcome:(e.target.value||undefined) as Filter['outcome']})}><option value="">Tous les résultats</option><option value="gagnée">Gagnées</option><option value="nulle">Nulles</option><option value="perdue">Perdues</option></select>
+   <select aria-label="Tri" value={sort} onChange={e=>{setSort(e.target.value);setPage(0)}}><option value="recent">Plus récentes</option><option value="ancien">Plus anciennes</option><option value="ajout">Ajout récent</option><option value="longueur">Plus longues</option></select>
+   <button className="chip" aria-pressed={!!filter.favorite} onClick={()=>set({favorite:filter.favorite?undefined:true})}><Heart size={15}/> Favoris</button></div>
+  {data&&(data.rows.length?<div className="table-wrap"><table className="games"><thead><tr><th>Joueurs</th><th>Résultat</th><th>Ouverture</th><th>Cadence</th><th>Date</th><th>État</th><th aria-label="Actions"/></tr></thead><tbody>
+   {data.rows.map(r=>{const x=resultFor(r,player);return <tr key={r.id} onClick={()=>openGame(r.id)}><td><button className="link" onClick={e=>{e.stopPropagation();openGame(r.id)}}><span className="who"><i className="pc w"/>{r.white}<em>{r.white_elo??''}</em></span><span className="who"><i className="pc b"/>{r.black}<em>{r.black_elo??''}</em></span></button></td><td><span className={'pill '+x.tone}>{x.text}</span></td><td>{r.opening??'—'}</td><td>{cadenceOf(r.clock)}</td><td className="nowrap">{dateText(r.date)}</td><td>{r.status==='analysée'?'Analysée'+(r.depth?` · ${r.depth}`:''):r.status==='erreur'?<span className="bad" title={r.error??''}>Échec</span>:<span className="muted">À analyser</span>}</td>
+    <td className="actions" onClick={e=>e.stopPropagation()}><button className="icon-btn" aria-label={r.favorite?'Retirer des favoris':'Ajouter aux favoris'} aria-pressed={!!r.favorite} onClick={()=>void storage.update({id:r.id,favorite:!r.favorite}).then(refresh)}><Heart size={17} fill={r.favorite?'currentColor':'none'}/></button><button className="icon-btn" aria-label="Supprimer" onClick={()=>setDrop(r)}><Trash2 size={17}/></button></td></tr>})}</tbody></table></div>:<p className="muted pad">Aucune partie ne correspond à ces filtres.</p>)}
+  <footer className="pager"><span>{plural(data?.total??0,'partie')}</span><button className="icon-btn" aria-label="Page précédente" disabled={!page} onClick={()=>setPage(page-1)}><ChevronLeft size={19}/></button><span>Page {page+1} sur {pages}</span><button className="icon-btn" aria-label="Page suivante" disabled={page+1>=pages} onClick={()=>setPage(page+1)}><ChevronRight size={19}/></button></footer></Card>
+  {drop&&<Modal title="Supprimer cette partie ?" onClose={()=>setDrop(null)}><p>{drop.white} contre {drop.black}, {dateText(drop.date)}. La partie et son analyse seront effacées définitivement.</p><div className="row end"><button className="btn" onClick={()=>setDrop(null)}>Garder la partie</button><button className="btn danger" onClick={()=>{const id=drop.id;setDrop(null);void storage.remove(id).then(refresh).then(()=>say('Partie supprimée.'))}}>Supprimer</button></div></Modal>}</>;
+}

@@ -1,0 +1,102 @@
+[
+ {
+  "elo": 300,
+  "games": 210,
+  "accuracy": 58.538,
+  "errors": 5.935,
+  "skills": {
+   "Tactique": 0.77,
+   "Conversion": 0.758,
+   "Défense": 0.852,
+   "Positions équilibrées": 0.681
+  },
+  "phases": {
+   "O": 0.713,
+   "M": 0.689,
+   "F": 0.863
+  },
+  "tags": {
+   "Mat subi": 0.305,
+   "Mat manqué": 0.201,
+   "Fourchette subie": 0.238,
+   "Matériel perdu": 2.149,
+   "Gain manqué": 0.775,
+   "Position affaiblie": 2.265
+  }
+ },
+ {
+  "elo": 650,
+  "games": 182,
+  "accuracy": 65.275,
+  "errors": 4.409,
+  "skills": {
+   "Tactique": 0.819,
+   "Conversion": 0.802,
+   "Défense": 0.869,
+   "Positions équilibrées": 0.761
+  },
+  "phases": {
+   "O": 0.809,
+   "M": 0.715,
+   "F": 0.868
+  },
+  "tags": {
+   "Mat subi": 0.171,
+   "Mat manqué": 0.062,
+   "Fourchette subie": 0.213,
+   "Matériel perdu": 1.351,
+   "Gain manqué": 0.542,
+   "Position affaiblie": 2.071
+  }
+ },
+ {
+  "elo": 1000,
+  "games": 224,
+  "accuracy": 70.795,
+  "errors": 3.606,
+  "skills": {
+   "Tactique": 0.863,
+   "Conversion": 0.827,
+   "Défense": 0.876,
+   "Positions équilibrées": 0.829
+  },
+  "phases": {
+   "O": 0.863,
+   "M": 0.75,
+   "F": 0.873
+  },
+  "tags": {
+   "Mat subi": 0.156,
+   "Mat manqué": 0.101,
+   "Fourchette subie": 0.126,
+   "Matériel perdu": 1.022,
+   "Gain manqué": 0.322,
+   "Position affaiblie": 1.879
+  }
+ },
+ {
+  "elo": 1500,
+  "games": 118,
+  "accuracy": 71.653,
+  "errors": 3.637,
+  "skills": {
+   "Tactique": 0.812,
+   "Conversion": 0.766,
+   "Défense": 0.836,
+   "Positions équilibrées": 0.862
+  },
+  "phases": {
+   "O": 0.906,
+   "M": 0.761,
+   "F": 0.854
+  },
+  "tags": {
+   "Mat subi": 0.119,
+   "Mat manqué": 0.043,
+   "Fourchette subie": 0.141,
+   "Matériel perdu": 0.999,
+   "Gain manqué": 0.456,
+   "Position affaiblie": 1.878
+  }
+ }
+]
